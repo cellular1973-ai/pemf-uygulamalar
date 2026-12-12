@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14171a">
+<link rel="icon" href="icons/icon-192.png">
+<title>PEMF bobin uygulamaları · CW-FT-50 · CW-FT-180 · Coil200</title>
+<style>
+:root {
+  --bg: #f5f4f1; --card: #ffffff; --ink: #16191d; --ink-2: #55595f; --muted: #8b9096;
+  --line: #e2e1dc; --copper: #b4601f; --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111315; --card: #1a1d20; --ink: #eef0f2; --ink-2: #b6bcc3; --muted: #80878e; --line: #2b3035; --copper: #e08a4f; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 28px 20px 40px; }
+h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: .02em; }
+h1 span { color: var(--copper); }
+.lead { color: var(--ink-2); margin: 0 0 22px; max-width: 860px; }
+h2 { font-size: 16px; margin: 30px 0 10px; }
+.tablo { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { font-size: 13px; color: var(--muted); font-weight: 600; }
+tbody th { font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+tr:last-child th, tr:last-child td { border-bottom: 0; }
+td b { color: var(--copper); font-weight: 600; }
+.izgara { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+.kart { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.kart h3 { margin: 0; font-size: 18px; letter-spacing: .04em; }
+.kart h3 small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+.ozellik { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+.telefon { width: 100%; max-width: 360px; height: 720px; margin: 0 auto; border: 9px solid #0d0f11; border-radius: 34px;
+  overflow: hidden; background: #0d0f11; }
+.telefon iframe { width: 100%; height: 100%; border: 0; background: var(--bg); display: block; }
+.ac { display: inline-block; text-align: center; padding: 11px 14px; border-radius: 12px; background: var(--copper); color: #fff;
+  font-weight: 600; text-decoration: none; }
+.ac:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.ipucu { font-size: 13px; color: var(--muted); margin: -4px 0 0; }
+.not { font-size: 13px; color: var(--ink-2); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.not li { margin: 2px 0; }
+footer { margin-top: 26px; font-size: 12px; color: var(--muted); }
+footer a { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PEMF bobin uygulamaları · <span>CW-FT-50 · CW-FT-180 · Coil200N×15H×120R</span></h1>
+  <p class="lead">Üç bobin için Web Bluetooth kontrol uygulamalarının en son sürümleri. Her uygulama aşağıda telefon ekranında canlı çalışır;
+    cihaz yoksa uygulamadaki <b>Demo</b> düğmesiyle deneyebilirsiniz. Cihaza bağlanmak için "Uygulamayı aç" ile tam ekranda açın.</p>
+
+  <h2>Bobinler bir bakışta</h2>
+  <div class="tablo">
+    <table>
+      <thead><tr><th></th><th>CW-FT-50</th><th>CW-FT-180</th><th>Coil200N×15H×120R</th></tr></thead>
+      <tbody>
+        <tr><th>Kullanım</th><td>Torus kolye (giyilebilir)</td><td>Ø180 mm çift telli toroid, kaide</td><td>Ø240 mm dairesel bobin, yastık altı</td></tr>
+        <tr><th>Yapı</th><td>Toroid kolye bobini</td><td>Ters sarımlı çift tel, 2 × 11 × 12 sarım, 1 mm Cu</td><td>200 tur (25 × 8 kat), Ø0,5 mm Cu, 151 m; 13 Ω / 24 mH</td></tr>
+        <tr><th>Alan</th><td><b>708 µT/A</b> bobin merkezinde</td><td><b>199 µT/A</b> merkezde (ters bağlantı), tüp içinde ≈ 87 µT/A</td><td><b>233 µT/A</b> 15 cm yukarıda (beyin merkezi), 694 µT/A 6 cm'de</td></tr>
+        <tr><th>En yüksek akım</th><td>1500 mA</td><td>1500 mA</td><td>800 mA</td></tr>
+        <tr><th>Sürücü</th><td>ESP32-C3 kolye sürücüsü</td><td>ESP32-C3 kaide sürücüsü</td><td>SP-FT-180 sürücü kutusu (ESP32 + IR2104 köprü, 12 V)</td></tr>
+        <tr><th>BLE adı</th><td>TorusPEMF</td><td>CWFT180</td><td>COIL200</td></tr>
+        <tr><th>Programlar</th><td>Sinüs, darbe, 7,83 / 10 / 40 Hz, telefon testi, uyku</td><td>Sinüs, darbe, 7,83 Hz, çok adımlı programlar</td><td>Sinüs, darbe, 7,83 Hz, çok adımlı programlar, uyku</td></tr>
+        <tr><th>Uygulama</th><td><a href="torus_kolye.html">torus_kolye.html</a></td><td><a href="cwft180.html">cwft180.html</a></td><td><a href="spft180.html">spft180.html</a> (Coil200 seçeneği)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Uygulamalar</h2>
+  <div class="izgara">
+    <section class="kart" aria-label="CW-FT-50">
+      <h3>CW-FT-50<small>Torus kolye</small></h3>
+      <ul class="ozellik"><li>Alan hedefi µT olarak, akım otomatik</li><li>Uyku programı: 10 → 3 Hz kayan frekans, yumuşak açılış/kapanış</li><li>Telefon manyetometresiyle (Phyphox) alan testi</li></ul>
+      <div class="telefon"><iframe src="torus_kolye.html" title="CW-FT-50 uygulaması" loading="lazy" allow="bluetooth"></iframe></div>
+      <a class="ac" href="torus_kolye.html" target="_blank" rel="noopener">Uygulamayı aç</a>
+    </section>
+    <section class="kart" aria-label="CW-FT-180">
+      <h3>CW-FT-180<small>Ters sarımlı çift telli toroid</small></h3>
+      <ul class="ozellik"><li>Tel bağlantısı seçimi (ters / aynı / tek tel) ve alan gösterimi</li><li>Hazır çok adımlı programlar (derin uyku, 40 Hz, Schumann harmonikleri…)</li><li>Elle adım programı</li></ul>
+      <div class="telefon"><iframe src="cwft180.html" title="CW-FT-180 uygulaması" loading="lazy" allow="bluetooth"></iframe></div>
+      <a class="ac" href="cwft180.html" target="_blank" rel="noopener">Uygulamayı aç</a>
+    </section>
+    <section class="kart" aria-label="Coil200N×15H×120R">
+      <h3>Coil200N×15H×120R<small>Dairesel bobin · SP-FT-180 sürücüsüyle</small></h3>
+      <ul class="ozellik"><li>Alan hedefi beyin merkezinde (15 cm) µT olarak</li><li>Uyku programı ve çok adımlı programlar</li><li>Aynı uygulama SP-FT-180 ve YB-480 bobinlerini de sürer</li></ul>
+      <div class="telefon"><iframe id="coil200" src="spft180.html" title="Coil200 uygulaması" loading="lazy" allow="bluetooth"></iframe></div>
+      <a class="ac" href="spft180.html" target="_blank" rel="noopener">Uygulamayı aç</a>
+      <p class="ipucu">Tam ekranda üstteki bobin seçiminden "Coil200 dairesel"i seçin; cihaza bağlanınca kendiliğinden seçilir.</p>
+    </section>
+  </div>
+
+  <h2>Kullanmadan önce</h2>
+  <div class="not"><ul>
+    <li>Web Bluetooth gerekir: Android, Windows ve macOS'ta Chrome veya Edge. iPhone/iPad Safari desteklemez (Demo modu orada da çalışır).</li>
+    <li>Uygulamalar telefona kurulabilir (tarayıcı menüsü → "Ana ekrana ekle"); internet olmadan da açılır.</li>
+    <li>Alan değerleri Biot-Savart / simülasyon hesabıdır, ölçümle doğrulanmadı. Bu cihazlar tıbbi cihaz değildir; kalp pili veya başka aktif implantı olanlar kullanmamalıdır.</li>
+  </ul></div>
+
+  <footer>Kaynak depolar: <a href="https://github.com/cellular1973-ai/torus-kolye">torus-kolye</a> ·
+    <a href="https://github.com/cellular1973-ai/cw-ft-180">cw-ft-180</a> ·
+    <a href="https://github.com/cellular1973-ai/sp-ft-180">sp-ft-180</a></footer>
+</div>
+<script>
+// Coil200 kartinda uygulamayi Coil200 bobini secili gosterir (ayni kaynaktan yuklendigi icin erisilebilir).
+document.getElementById("coil200").addEventListener("load", (e) => {
+  try { e.target.contentDocument.querySelector('#coilSeg [data-coil="COIL200"]')?.click(); } catch (_) {}
+});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

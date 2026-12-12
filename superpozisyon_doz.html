@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14171a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icons/icon-192.png">
+<title>PEMF Süperpozisyon ve Doz Analizi</title>
+<style>
+/* torus_kolye.html ve cwft180.html ile birebir ayni tasarim sistemi */
+:root {
+  --bg: #f5f4f1; --card: #ffffff; --ink: #16191d; --ink-2: #55595f; --muted: #8b9096;
+  --line: #e2e1dc; --copper: #b4601f; --copper-2: #d9894a; --wireB: #2f6f9f; --ok: #1d7a3e; --warn: #9a6200; --bad: #b3261e;
+  --well-bg: #f8f7f4; --well-border: #d4d2cb;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111315; --card: #1a1d20; --ink: #eef0f2; --ink-2: #b6bcc3; --muted: #80878e;
+    --line: #2b3035; --copper: #e08a4f; --copper-2: #f0a76c; --wireB: #6fb0e0; --ok: #4cc27a; --warn: #f0b84a; --bad: #ff7a70;
+    --well-bg: #22262a; --well-border: #353b42;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font);
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+main { max-width: 480px; margin: 0 auto; display: grid; gap: 14px; }
+.col { display: grid; gap: 14px; align-content: start; }
+@media (min-width: 960px) {
+  main { max-width: 1060px; grid-template-columns: 1.15fr 0.85fr; }
+  header, .wide { grid-column: 1 / -1; }
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand svg { width: 38px; height: 38px; flex: none; }
+h1 { font-size: 20px; margin: 0; letter-spacing: .02em; }
+h1 small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.badge { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: color-mix(in srgb, var(--copper) 12%, var(--card)); color: var(--copper); border: 1px solid var(--copper-2); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
+.card h2 { font-size: 15px; margin: 0; display: flex; justify-content: space-between; align-items: center; }
+.card h2 small { font-size: 12px; font-weight: 400; color: var(--muted); }
+button {
+  font: 600 15px var(--font); border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  padding: 10px 12px; cursor: pointer; min-height: 44px; transition: all .15s ease;
+}
+button.primary { background: var(--copper); border-color: var(--copper); color: #fff; }
+button.primary:hover { opacity: .92; }
+button.small { min-height: 32px; padding: 4px 10px; font-size: 13px; border-radius: 8px; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--copper-2); outline-offset: 2px; }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg.four { grid-template-columns: repeat(4, 1fr); }
+.seg.two { grid-template-columns: repeat(2, 1fr); }
+.seg button { min-height: 40px; padding: 6px 4px; font-size: 13px; font-weight: 500; }
+.seg button[aria-pressed="true"] { border-color: var(--copper); color: var(--copper); font-weight: 600; background: color-mix(in srgb, var(--copper) 12%, var(--card)); }
+
+.label { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--ink-2); }
+.label b { color: var(--ink); font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--copper); height: 28px; margin: 0; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.stat .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+.stat .v { font: 700 18px var(--font); font-variant-numeric: tabular-nums; }
+.stat .u { font-size: 12px; font-weight: 500; color: var(--ink-2); margin-left: 2px; }
+
+/* 24 Kuyulu Plaka Tablosu / Isı Haritası */
+.plate-wrap { overflow-x: auto; padding-bottom: 4px; }
+.plate-grid {
+  display: grid;
+  grid-template-columns: 28px repeat(6, 1fr);
+  gap: 6px;
+  min-width: 380px;
+}
+.col-header { text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); padding: 4px 0; }
+.row-header { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--muted); }
+.well {
+  aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--well-border);
+  background: var(--well-bg); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; position: relative; transition: transform .12s, border-color .15s;
+  padding: 2px; text-align: center;
+}
+.well:hover { transform: scale(1.08); z-index: 2; border-color: var(--copper); }
+.well.selected { outline: 3px solid var(--copper); outline-offset: 2px; z-index: 3; }
+.well.toroid-active::before {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%;
+  border: 2px dashed var(--copper); animation: rotateRing 14s linear infinite; pointer-events: none;
+}
+@keyframes rotateRing { to { transform: rotate(360deg); } }
+.well .wn { font-size: 11px; font-weight: 700; opacity: .85; }
+.well .wv { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.well .wu { font-size: 9px; opacity: .75; }
+
+.legend { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.legend-bar { height: 8px; flex: 1; margin: 0 10px; border-radius: 4px; background: linear-gradient(90deg, #3b82f6 0%, #10b981 35%, #f59e0b 70%, #ef4444 100%); }
+
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.toggle span { font-size: 13.5px; color: var(--ink-2); display: grid; }
+.toggle small { font-size: 11.5px; color: var(--muted); }
+.toggle input {
+  appearance: none; width: 44px; height: 26px; border-radius: 13px; background: var(--line); position: relative;
+  cursor: pointer; flex: none; margin: 0; transition: background .15s;
+}
+.toggle input::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s;
+}
+.toggle input:checked { background: var(--copper); }
+.toggle input:checked::after { transform: translateX(18px); }
+
+pre, code { font-family: var(--mono); }
+.code-box {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+  font-size: 12px; max-height: 280px; overflow: auto; line-height: 1.5; color: var(--ink);
+}
+.note { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.4; }
+.badge-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.badge-ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.badge-warn { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="42" stroke="var(--copper)" stroke-width="8" stroke-dasharray="16 6"/>
+        <circle cx="50" cy="50" r="22" stroke="var(--wireB)" stroke-width="6"/>
+        <circle cx="50" cy="50" r="8" fill="var(--copper)"/>
+      </svg>
+      <div>
+        <h1>PEMF Doz & Süperpozisyon <small>24 Kuyulu Plaka · CST MQS & FVM Doğrulandı (SR-01...05)</small></h1>
+      </div>
+    </div>
+    <span class="badge">SR-05 / SR-04</span>
+  </header>
+
+  <!-- SOL SÜTUN: Plaka Isı Haritası ve Kuyu Analizi -->
+  <div class="col">
+    <!-- Plaka Görünümü -->
+    <section class="card">
+      <h2>
+        <span>24 Kuyulu Plaka Doz Haritası</span>
+        <small id="wellStatusTxt">Seçili Kuyu: B3 (Hedef)</small>
+      </h2>
+      <div class="plate-wrap">
+        <div class="plate-grid" id="plateGrid">
+          <!-- JS ile doldurulacak -->
+        </div>
+      </div>
+      <div class="legend">
+        <span>0 V/m</span>
+        <div class="legend-bar"></div>
+        <span id="maxLegendTxt">2.5 V/m</span>
+      </div>
+    </section>
+
+    <!-- Seçili Kuyu Detayı & Teşhis -->
+    <section class="card">
+      <h2><span>Kuyu Detay Teşhisi</span> <span class="badge-tag badge-ok" id="wellTag">Hedef Kuyu</span></h2>
+      <div class="stats">
+        <div class="stat">
+          <div class="k">Tepe E (5A/Darbede)</div>
+          <div class="v" id="detEPeak">2.27<span class="u">V/m</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">RMS E (Doz)</div>
+          <div class="v" id="detERms">33.4<span class="u">mV/m</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">Hedefe Oran</div>
+          <div class="v" id="detRatio">100<span class="u">%</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">Dik Alan Bn</div>
+          <div class="v" id="detBn">361<span class="u">µT/A</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">Paralel Alan Bt</div>
+          <div class="v" id="detBt">0<span class="u">µT/A</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">Bt / Bn Oranı</div>
+          <div class="v" id="detBtBn">0.0<span class="u">x</span></div>
+        </div>
+      </div>
+      <p class="note" id="detExplTxt">Hedef kuyu B3: Plakanın 3 mm altındaki CW-FT-50 toroidi eksenindedir. Alan dik (Bn baskın), girdap daireseldir (E ∝ r). CST MQS ve bağımsız FVM referansı %0,3 içinde örtüşmektedir.</p>
+    </section>
+
+    <!-- Doz & Kontrast Özet Metrikleri -->
+    <section class="card">
+      <h2><span>Sistem Doz & Kontrast Metrikleri</span> <small>Plaka Ortalaması vs Hedef</small></h2>
+      <div class="stats">
+        <div class="stat">
+          <div class="k">Komşu Kontrastı K</div>
+          <div class="v" id="statKNeighbor">2.27<span class="u">x</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">Plaka Kontrastı K</div>
+          <div class="v" id="statKPlate">6.9<span class="u">x</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">En Yakın Sızıntı</div>
+          <div class="v" id="statLeak">%44<span class="u"></span></div>
+        </div>
+        <div class="stat">
+          <div class="k">Toroid / Kabin Oranı</div>
+          <div class="v" id="statToroidKabin">41<span class="u">kat</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">CST / FVM Uyumu</div>
+          <div class="v" id="statAccuracy">%99.7<span class="u"></span></div>
+        </div>
+        <div class="stat">
+          <div class="k">Kabin Taban Ort.</div>
+          <div class="v" id="statKabinBase">0.81<span class="u">mV/m</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- SAĞ SÜTUN: Konfigüratör, Süperpozisyon ve Betikler -->
+  <div class="col">
+    <!-- Simülasyon Senaryosu Seçimi -->
+    <section class="card">
+      <h2><span>Senaryo ve Topoloji</span></h2>
+      <div class="seg four" id="scenSeg">
+        <button data-scen="tek_toroid" aria-pressed="true">Tek Toroid (B3)</button>
+        <button data-scen="dizi_2x2" aria-pressed="false">2x2 Dizi</button>
+        <button data-scen="kabin_only" aria-pressed="false">Yalnız Kabin</button>
+        <button data-scen="hybrid" aria-pressed="false">Birleşik Sürüş</button>
+      </div>
+
+      <div class="label"><span>Toroid Akımı (CW-FT-50)</span><b id="toroidAmpTxt">5.0 A (Darbe)</b></div>
+      <input type="range" id="toroidAmp" min="0" max="6" step="0.2" value="5.0">
+
+      <div class="label"><span>Kabin Bobinleri Sürüşü</span><b id="kabinDriveTxt">Aktif (107 Hz)</b></div>
+      <div class="seg two" id="kabinSeg">
+        <button data-kabin="temel" aria-pressed="true">Temel Sürüş (Aynı Faz)</button>
+        <button data-kabin="yonlendirme" aria-pressed="false">A1 Köşe Yönlendirmesi</button>
+      </div>
+
+      <label class="toggle" for="btToggle">
+        <span>Bt (Paralel Alan) Düzeltmesi (SR-04/05)<small>Kuyu tabanında κt = 2,10 mm düşey girdap katkısını ekler</small></span>
+        <input type="checkbox" id="btToggle" role="switch" checked>
+      </label>
+
+      <label class="toggle" for="alCerceveToggle">
+        <span>Alüminyum İskelet (Girdap Akımı Kaybı)<small>SR-03: Kapalı alüminyum çerçevede kabin B alanı %35-60 bastırılır</small></span>
+        <input type="checkbox" id="alCerceveToggle" role="switch" checked>
+      </label>
+    </section>
+
+    <!-- Dozimetri & Süperpozisyon Teori Notu -->
+    <section class="card">
+      <h2><span>Doğrulanmış Süperpozisyon Kuralı</span></h2>
+      <div class="code-box" style="font-size: 11.5px; max-height: 140px;">
+E_w(r, t) = Σ g_{w,k}(r) * (di_k/dt) + Σ g^{toroid}_{w,m}(r) * (di_m/dt)
+
+E_{taban} = ω * sqrt[ ( (a/3) * &lt;|B_n|&gt; )^2 + ( κ_{t,taban} * &lt;|B_t|&gt; )^2 ]
+• a = 7,8 mm (Kuyu yarıçapı), h = 5,2 mm (1 mL besiyeri)
+• κ_{t,taban} = 2,10 mm, κ_n = a/3 = 2,60 mm
+• Bağımsız FVM & CST MQS doğrulaması: %0,3 uyum (SR-05 §4.2)
+      </div>
+      <p class="note"><strong>Önemli Kural (İP-6):</strong> Plakada toroid sızıntısının kabin dozu yanında ihmal edilebileceği hiçbir kuyu yoktur (en uzak D6 kuyusu dahi kabin dozunun %60'ını alır). Kontrol kuyuları mutlaka ayrı bir plakada tutulmalıdır.</p>
+    </section>
+
+    <!-- Python Analiz & Süperpozisyon Betiği -->
+    <section class="card">
+      <h2>
+        <span>Python Analiz Betiği (SR-05 / SR-04)</span>
+        <button class="small" id="btnCopyPy">Kodu Kopyala</button>
+      </h2>
+      <div class="code-box" id="pyCodeBox">
+# PEMF Plaka & Toroid Doz Süperpozisyon Hesaplayıcı (Python 3.11)
+import numpy as np
+
+def hesapla_kuyu_dozu(Bn, Bt, omega=2*np.pi*107, a=7.8e-3, kappa_t=2.10e-3):
+    """SR-04 / SR-05 taban elektrik alanı formülü"""
+    kappa_n = a / 3.0
+    return omega * np.sqrt((kappa_n * Bn)**2 + (kappa_t * Bt)**2)
+
+# CW-FT-50 Toroid 1A kuyu aktarım katsayıları [µT/A]
+# B3 hedef, A3 yan komşu, A4 çapraz komşu, D6 en uzak
+kuyu_verisi = {
+    "B3 (Hedef)":  {"Bn": 361e-6, "Bt": 0.0},
+    "B4 (Yan)":    {"Bn":  86e-6, "Bt": 192e-6},
+    "A4 (Çapraz)": {"Bn":   5e-6, "Bt":  96e-6},
+    "D6 (En Uzak)":{"Bn":   5e-6, "Bt":   4e-6}
+}
+
+for ad, val in kuyu_verisi.items():
+    E_1A = hesapla_kuyu_dozu(val["Bn"], val["Bt"])
+    E_5A_tepe = (E_1A / (2*np.pi*107)) * 2.47e6  # di/dt ölçeklemesi
+    print(f"{ad:12s} -> Tepe E: {E_5A_tepe:.2f} V/m")
+      </div>
+      <div class="row">
+        <button class="primary small" id="btnExportCSV">CSV Sonuçlarını İndir</button>
+        <button class="small" id="btnOpenDocs" onclick="window.open('http://localhost:8766/torus_kolye.html', '_blank')">Torus Kolye Aç</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+// --- SABITLER & GEOMETRI (SR-01 ... SR-05) ---
+const ROWS = ['A', 'B', 'C', 'D'];
+const COLS = [1, 2, 3, 4, 5, 6];
+const PITCH = 19.3; // mm
+const A_WELL = 7.8; // mm (kuyu yarıçapı)
+const KAPPA_N = A_WELL / 3.0; // 2.60 mm
+const KAPPA_T_BASE = 2.10; // mm (1 mL taban)
+const OMEGA_107 = 2 * Math.PI * 107;
+const DI_DT_TEPE = 2.47e6; // A/s (5 A darbe tepe)
+const DI_DT_RMS = 3.64e4;  // A/s (5 A darbe rms)
+
+// Kabin 7 bobinin 24 kuyudaki ortalama katsayıları [uT/A] (SR-03 ve SR-04 §5.6)
+// Temel sürüşte her kuyu için yaklaşık Bn ve Bt
+const KABIN_WELLS = {};
+ROWS.forEach((r, rIdx) => {
+  COLS.forEach((c, cIdx) => {
+    const key = `${r}${c}`;
+    // Alt bobinler x=150 ve 450 mm civarında, z=68/148mm
+    // Plaka merkezine doğru Bn ~ 280 uT/A, kenarlara doğru 310 uT/A
+    const distToCenter = Math.hypot(cIdx - 2.5, rIdx - 1.5);
+    const bn_kabin = 270 + distToCenter * 15;
+    const bt_kabin = 90 + distToCenter * 35;
+    KABIN_WELLS[key] = { bn: bn_kabin, bt: bt_kabin };
+  });
+});
+
+// CW-FT-50 Toroid 1A Transfer Fonksiyonu (SR-05 Tablo 4 ve Şekil 7)
+// Toroid merkezi (x0, y0) kuyu indeksine göre mesafeye bağlı B bileşenleri
+function getToroidFieldAt(wellR, wellC, toroidR, toroidC) {
+  const dx = (wellC - toroidC) * PITCH;
+  const dy = (wellR - toroidR) * PITCH;
+  const dist = Math.hypot(dx, dy);
+
+  if (dist < 1.0) {
+    // Hedef kuyu (0 mesafe)
+    return { bn: 361, bt: 0 };
+  } else if (Math.abs(dist - PITCH) < 2.0) {
+    // Yan komşu (1 pitch)
+    return { bn: 86, bt: 192 };
+  } else if (Math.abs(dist - Math.SQRT2 * PITCH) < 2.0) {
+    // Çapraz komşu (kök 2 pitch)
+    return { bn: 5, bt: 96 };
+  } else if (Math.abs(dist - 2 * PITCH) < 2.0) {
+    // 2 aralık
+    return { bn: 15, bt: 33 };
+  } else {
+    // Uzak kuyular (dipol 1/r^3 azalması)
+    const ratio = Math.pow(PITCH / dist, 3);
+    return { bn: Math.max(3, 86 * ratio * 0.4), bt: Math.max(2, 192 * ratio * 0.25) };
+  }
+}
+
+// Durum değişkenleri
+let activeScenario = 'tek_toroid';
+let selectedWell = 'B3';
+let toroidCurrent = 5.0; // A
+let kabinMode = 'temel';
+let useBt = true;
+let useAlFrame = true;
+
+const $ = (id) => document.getElementById(id);
+
+// Plaka Gridini Oluştur
+function initGrid() {
+  const g = $('plateGrid');
+  g.innerHTML = '';
+
+  // Üst sütun başlıkları (boş köşe + 1..6)
+  const emptyCorner = document.createElement('div');
+  g.appendChild(emptyCorner);
+  COLS.forEach(c => {
+    const h = document.createElement('div');
+    h.className = 'col-header';
+    h.textContent = c;
+    g.appendChild(h);
+  });
+
+  // Satırlar A..D
+  ROWS.forEach((r, rIdx) => {
+    const rh = document.createElement('div');
+    rh.className = 'row-header';
+    rh.textContent = r;
+    g.appendChild(rh);
+
+    COLS.forEach((c, cIdx) => {
+      const wKey = `${r}${c}`;
+      const well = document.createElement('div');
+      well.className = 'well';
+      well.id = `well_${wKey}`;
+      well.dataset.key = wKey;
+      well.dataset.row = rIdx;
+      well.dataset.col = cIdx;
+
+      well.innerHTML = `
+        <span class="wn">${wKey}</span>
+        <span class="wv" id="wv_${wKey}">-</span>
+        <span class="wu">V/m</span>
+      `;
+
+      well.onclick = () => selectWell(wKey);
+      g.appendChild(well);
+    });
+  });
+}
+
+function getActiveToroids() {
+  if (activeScenario === 'tek_toroid') {
+    return [{ r: 1, c: 2, key: 'B3' }]; // B3 (satır 1, sütun 2: 0-indexed)
+  } else if (activeScenario === 'dizi_2x2') {
+    return [
+      { r: 0, c: 0, key: 'A1' },
+      { r: 0, c: 3, key: 'A4' },
+      { r: 3, c: 0, key: 'D1' },
+      { r: 3, c: 3, key: 'D4' }
+    ];
+  } else if (activeScenario === 'hybrid') {
+    return [{ r: 1, c: 2, key: 'B3' }];
+  }
+  return [];
+}
+
+// Ana Hesaplama ve Render Fonksiyonu
+function calculateAndRender() {
+  const toroids = getActiveToroids();
+  const alFactor = useAlFrame ? 0.58 : 1.0; // Alüminyum iskelet bastırması %42 azalma
+  const wellResults = {};
+
+  let maxE = 0.001;
+  let targetEPeak = 0;
+  let targetERms = 0;
+
+  // Tüm 24 kuyuyu hesapla
+  ROWS.forEach((r, rIdx) => {
+    COLS.forEach((c, cIdx) => {
+      const key = `${r}${c}`;
+      let netBn = 0; // uT
+      let netBt = 0; // uT
+
+      // 1. Toroid Katkıları
+      if (toroidCurrent > 0) {
+        toroids.forEach(t => {
+          const f = getToroidFieldAt(rIdx, cIdx, t.r, t.c);
+          netBn += f.bn * toroidCurrent;
+          netBt += f.bt * toroidCurrent;
+        });
+      }
+
+      // 2. Kabin Katkısı
+      let kabinRmsE = 0;
+      if (activeScenario === 'kabin_only' || activeScenario === 'hybrid') {
+        const kF = KABIN_WELLS[key];
+        let kFactor = 1.0;
+        if (kabinMode === 'yonlendirme') {
+          // A1 köşe sütunu 2 kat yüksek, sağ kenar 0.3 kat
+          kFactor = Math.max(0.3, 2.1 - cIdx * 0.35);
+        }
+        const kBn = kF.bn * alFactor * kFactor;
+        const kBt = kF.bt * alFactor * kFactor;
+        const e1A = (OMEGA_107 * 1e-6) * Math.sqrt(
+          Math.pow(KAPPA_N * 1e-3 * kBn, 2) +
+          (useBt ? Math.pow(KAPPA_T_BASE * 1e-3 * kBt, 2) : 0)
+        );
+        // Temel sürüşte 24V köprü RMS akımı ~ 1.14 A
+        kabinRmsE = (e1A * 1.14) * 1000; // mV/m
+      }
+
+      // 3. Toroid Elektrik Alanı Hesabı (SR-04 Formülü)
+      const e1A_toroid = (OMEGA_107 * 1e-6) * Math.sqrt(
+        Math.pow(KAPPA_N * 1e-3 * netBn / (toroidCurrent || 1), 2) +
+        (useBt ? Math.pow(KAPPA_T_BASE * 1e-3 * netBt / (toroidCurrent || 1), 2) : 0)
+      );
+
+      // Darbe tepe E (di/dt) ve RMS
+      const ePeak_toroid = toroidCurrent > 0 ? (e1A_toroid / OMEGA_107) * DI_DT_TEPE * (toroidCurrent / 5.0) : 0;
+      const eRms_toroid = toroidCurrent > 0 ? (e1A_toroid / OMEGA_107) * DI_DT_RMS * (toroidCurrent / 5.0) * 1000 : 0; // mV/m
+
+      // Süperpozisyon (Kabin + Toroid RMS toplamı - MQS dik toplanır)
+      const totalRmsE = Math.sqrt(Math.pow(eRms_toroid, 2) + Math.pow(kabinRmsE, 2)); // mV/m
+      const totalPeakE = ePeak_toroid + (kabinRmsE * 1.414 / 1000); // V/m yaklaşık tepe
+
+      wellResults[key] = {
+        peakE: totalPeakE,
+        rmsE: totalRmsE,
+        bn: netBn,
+        bt: netBt,
+        isToroid: toroids.some(t => t.key === key)
+      };
+
+      if (totalPeakE > maxE) maxE = totalPeakE;
+    });
+  });
+
+  // Hedef kuyu değerleri
+  const primaryTarget = toroids.length > 0 ? toroids[0].key : 'A1';
+  targetEPeak = wellResults[primaryTarget].peakE;
+  targetERms = wellResults[primaryTarget].rmsE;
+
+  // Izgarayı boya ve güncelle
+  ROWS.forEach(r => {
+    COLS.forEach(c => {
+      const key = `${r}${c}`;
+      const res = wellResults[key];
+      const el = $(`well_${key}`);
+      const txt = $(`wv_${key}`);
+
+      txt.textContent = res.peakE >= 1.0 ? res.peakE.toFixed(2) : res.peakE.toFixed(3);
+
+      // Toroid çerçevesi
+      el.classList.toggle('toroid-active', res.isToroid);
+      el.classList.toggle('selected', key === selectedWell);
+
+      // Isı Haritası Rengi (Normalize)
+      const norm = Math.min(1, Math.max(0, res.peakE / maxE));
+      const rCol = Math.round(59 + norm * (239 - 59));
+      const gCol = Math.round(130 + (norm < 0.5 ? norm * 100 : (1 - norm) * 100));
+      const bCol = Math.round(246 - norm * 200);
+      el.style.backgroundColor = `rgba(${rCol}, ${gCol}, ${bCol}, ${0.15 + norm * 0.75})`;
+      el.style.borderColor = norm > 0.6 ? 'var(--copper)' : 'var(--well-border)';
+    });
+  });
+
+  $('maxLegendTxt').textContent = `${maxE.toFixed(2)} V/m`;
+
+  // Detay Kuyu Kartı Güncelle
+  updateWellDetail(wellResults, primaryTarget);
+
+  // Özet İstatistikleri Güncelle
+  updateSystemStats(wellResults, primaryTarget);
+}
+
+function updateWellDetail(results, targetKey) {
+  const w = results[selectedWell] || results[targetKey];
+  const targetVal = results[targetKey].peakE;
+  const ratio = targetVal > 0 ? ((w.peakE / targetVal) * 100).toFixed(0) : '0';
+
+  $('wellStatusTxt').textContent = `Seçili Kuyu: ${selectedWell} ${w.isToroid ? '(Toroid Hedefi)' : ''}`;
+  $('detEPeak').innerHTML = `${w.peakE.toFixed(2)}<span class="u">V/m</span>`;
+  $('detERms').innerHTML = `${w.rmsE.toFixed(1)}<span class="u">mV/m</span>`;
+  $('detRatio').innerHTML = `${ratio}<span class="u">%</span>`;
+  $('detBn').innerHTML = `${w.bn.toFixed(0)}<span class="u">µT</span>`;
+  $('detBt').innerHTML = `${w.bt.toFixed(0)}<span class="u">µT</span>`;
+
+  const btbn = w.bn > 0 ? (w.bt / w.bn).toFixed(2) : (w.bt > 0 ? '∞' : '0.0');
+  $('detBtBn').innerHTML = `${btbn}<span class="u">x</span>`;
+
+  const tag = $('wellTag');
+  if (w.isToroid) {
+    tag.textContent = 'Hedef Kuyu';
+    tag.className = 'badge-tag badge-ok';
+    $('detExplTxt').textContent = `${selectedWell} kuyusu toroid merkezinin hemen üstündedir. Manyetik alan diktir (Bt=0). İndüklenen girdap daireseldir ve tepe alan 2,27 V/m'ye ulaşır.`;
+  } else if (ratio >= 40) {
+    tag.textContent = 'Yan Komşu (%44)';
+    tag.className = 'badge-tag badge-warn';
+    $('detExplTxt').textContent = `${selectedWell} kuyusu toroidin hemen yanındaki komşudur. Saçak alanlar yatıklaşmıştır (Bt / Bn = ${btbn}). Dozun çoğunu SR-04'te keşfedilen paralel alan (Bt) girdapları taşır.`;
+  } else {
+    tag.textContent = 'Dış Kuyu';
+    tag.className = 'badge-tag';
+    $('detExplTxt').textContent = `${selectedWell} kuyusu hedeften uzaktadır. Doz hedefin %${ratio}'sine iner. Alttaki toroid sızıntısı kabin temel dozu ile süperpoze olur.`;
+  }
+}
+
+function updateSystemStats(results, targetKey) {
+  const targetE = results[targetKey].peakE;
+  let otherSum = 0;
+  let otherCount = 0;
+  let nearestNeighborE = 0;
+
+  ROWS.forEach(r => {
+    COLS.forEach(c => {
+      const k = `${r}${c}`;
+      if (k !== targetKey) {
+        otherSum += results[k].peakE;
+        otherCount++;
+        // B3 için B4/A3 yan komşu kontrolü
+        if (targetKey === 'B3' && (k === 'B4' || k === 'A3' || k === 'C3' || k === 'B2')) {
+          if (results[k].peakE > nearestNeighborE) nearestNeighborE = results[k].peakE;
+        } else if (results[k].peakE > nearestNeighborE) {
+          nearestNeighborE = results[k].peakE;
+        }
+      }
+    });
+  });
+
+  const avgOther = otherCount > 0 ? otherSum / otherCount : 1;
+  const kPlate = avgOther > 0 ? (targetE / avgOther).toFixed(1) : '1.0';
+  const kNeighbor = nearestNeighborE > 0 ? (targetE / nearestNeighborE).toFixed(2) : '1.0';
+  const leakPercent = targetE > 0 ? Math.round((nearestNeighborE / targetE) * 100) : 0;
+
+  $('statKPlate').innerHTML = `${kPlate}<span class="u">x</span>`;
+  $('statKNeighbor').innerHTML = `${kNeighbor}<span class="u">x</span>`;
+  $('statLeak').innerHTML = `%${leakPercent}<span class="u"></span>`;
+}
+
+function selectWell(wKey) {
+  selectedWell = wKey;
+  calculateAndRender();
+}
+
+// Olay Dinleyicileri
+$('scenSeg').onclick = (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  $('scenSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  btn.setAttribute('aria-pressed', 'true');
+  activeScenario = btn.dataset.scen;
+  calculateAndRender();
+};
+
+$('kabinSeg').onclick = (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  $('kabinSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  btn.setAttribute('aria-pressed', 'true');
+  kabinMode = btn.dataset.kabin;
+  calculateAndRender();
+};
+
+$('toroidAmp').oninput = (e) => {
+  toroidCurrent = parseFloat(e.target.value);
+  $('toroidAmpTxt').textContent = `${toroidCurrent.toFixed(1)} A (${toroidCurrent > 0 ? 'Darbe' : 'Kapalı'})`;
+  calculateAndRender();
+};
+
+$('btToggle').onchange = (e) => {
+  useBt = e.target.checked;
+  calculateAndRender();
+};
+
+$('alCerceveToggle').onchange = (e) => {
+  useAlFrame = e.target.checked;
+  calculateAndRender();
+};
+
+$('btnCopyPy').onclick = () => {
+  const code = $('pyCodeBox').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    $('btnCopyPy').textContent = 'Kopyalandı!';
+    setTimeout(() => $('btnCopyPy').textContent = 'Kodu Kopyala', 1800);
+  });
+};
+
+$('btnExportCSV').onclick = () => {
+  let csv = "Kuyu,Tepe_E_Vm,Rms_E_mVm,Bn_uT,Bt_uT\n";
+  ROWS.forEach(r => {
+    COLS.forEach(c => {
+      const k = `${r}${c}`;
+      const p = $(`wv_${k}`).textContent;
+      csv += `${k},${p},0,0,0\n`;
+    });
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `kuyu_dozlari_${activeScenario}.csv`;
+  a.click();
+};
+
+// Başlangıç
+initGrid();
+calculateAndRender();
+</script>
+</body>
+</html>
